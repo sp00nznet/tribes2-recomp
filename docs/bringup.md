@@ -104,3 +104,59 @@ no MSVC RTTI and `rtti.py` finds nothing.
 
 The generated C at `/Od`: the start-up scripts compile and the license screen
 comes up in about 25 seconds.
+
+## Why Training 1 ended early (2026-11-29)
+
+Nothing was broken. The mission's own script ends it: after the HUD
+tutorial's last line (`T1_10b`, "Run over freestanding Health Patches"),
+`spdialog.cs` schedules `hurryPlayerUp` 40 seconds later (the "abort" warning),
+and that schedules `ANY_abort` 45 seconds after it, whose line runs
+`schedule(3000, 0, disconnect)`: back to the training menu. Only reaching
+the health patches (`RepairPatch::onCollision` -> `spiel2()`) cancels it.
+The test run never moved the player: it posted **W**, and Tribes 2's
+default layout is ESDF, where W is *next weapon* (`moveMap.getBinding` from a
+`--conlog` run: forward `e`, left `s`, nextWeapon `w`). A `--conlog` run with
+no input showed the timer set at sim time ~300 s and the connection gone by
+~345 s.
+
+The 6 `aam 0xEB` the lift reports are not in reachable code: they are one
+site, `0x00682E74`, decoded from the middle of `fiadd [ebp-0x2c]` /
+`jmp 0x682EDD` (`DA 45 D4 EB 66`), with no label, after a `ret`.
+
+With the timer explained, the end of the mission runs: `spiel2();` (what
+the mission's own skip does) and the player moved within 70 m of the
+extraction team, and `objectiveDistanceChecks` calls `missionComplete`: the
+Victory box, the debrief, back to the training menu
+(docs/screenshots/training1-victory.png).
+
+## The remaster's window (2026-11-29)
+
+- **present_attach, not present_show.** The engine draws its own OpenGL
+  into its own window; `present_show` takes a CPU picture each frame, which
+  here would be a `glReadPixels` of every frame and a scale of an 800x600
+  picture. `present_attach` takes the window (place, F10, F11, Alt+Enter,
+  the ini, the pad) and draws nothing; the engine is told the new size.
+- **The size.** At each new client size the host runs the engine's own
+  `setScreenMode(w, h, 32, false)` through `Con::evaluate` (`0x00426690`,
+  the call the `eval` console function makes), from the engine's message
+  loop (`PeekMessageA`), so the canvas, every GUI and the GL viewport follow.
+- **Windowed engine.** The card profile (`GeForce.cs`) turns full screen on;
+  in full screen every size change makes the window and the context again.
+  At the first display probe window the host sets `$DisableSystemProfiling`
+  and `$pref::Video::fullScreen = 0`, so the engine stays in a window.
+- **The desktop's size.** The engine refuses a window as large as the
+  desktop (read once with `GetDeviceCaps(HORZRES/VERTRES)`, its only use):
+  the remaster's desktop is 16384 wide, so F11 works.
+- **Session 0.** On the GPU test VM the RX 6700's OpenGL driver is only
+  reachable over SSH (session 0; the desktop session's display is the
+  VirtIO GPU, whose OpenGL is GDI's 1.1). There a maximized window (the
+  engine's full-screen popup) refuses `wglMakeCurrent` (error 6) and the
+  engine fell back to its Direct3D wrapper, which died; `--headless` drops
+  `WS_MAXIMIZE` and `WS_VISIBLE`. `WindowFromDC` of the driver's DC is NULL
+  there too: the host tracks the engine's window from `CreateWindowExA`.
+- **The engine restarting.** `CreateProcessA` (its restart and Sierra's
+  updater) is refused: "Tribes2.exe" there would be the original game.
+- **Hor+.** Torque's FOV is horizontal, so a wider window saw less above and
+  below. The host sets `setDefaultFov`/`setFov` to the horizontal FOV that
+  keeps the 4:3 vertical view of the base FOV (90: 106.3 at 16:9, 121.3
+  at 21:9; the armor's camera stops at 120).

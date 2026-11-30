@@ -1,12 +1,11 @@
-# The installer for this commit (recomp-launcher with launcher/launcher.json):
-# an artifact on every push to main, a release file on a v* tag. It holds no
+# The installer for this commit (recomp-launcher with launcher/launcher.json),
+# run by hand (a release file when run on a v* tag). It holds no
 # game code: it builds from the player's own copy.
 name: installer
 
+# By hand only while the repository is private; back to push and v* tags
+# when it goes public.
 on:
-  push:
-    branches: [main]
-    tags: ["v*"]
   workflow_dispatch:
 
 permissions:

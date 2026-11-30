@@ -49,8 +49,15 @@ build\tribes2.exe --headless --run --watchdog 300 --shot 60 eula.bmp --click 500
 | `--mute` | mute the audio session |
 | `--shot S FILE.bmp` | the frame presented at S seconds (up to 16) |
 | `--record FILE.mp4` | every presented frame to ffmpeg |
-| `--click X,Y@S`, `--key VK@S` | input at S seconds, posted to the game window |
-| `--fullscreen` | let the game change the display mode (by default the change is refused and the game runs in a window) |
+| `--click X,Y@S`, `--key VK@S[+MS]` | input at S seconds, posted to the game window (a key held MS ms, 150 by default) |
+| `--classic` | the original: an 800x600 window, no presenter, no Hor+, no pad |
+| `--res WxH` | the first window's client size (the game follows any later size) |
+| `--fov DEG` | the base (4:3) FOV for Hor+; `[display] fov` in `tribes2.ini` |
+| `--fullscreen`, `--windowed` | the presenter's borderless fullscreen or a window (`--classic --fullscreen`: let the game change the display mode) |
+| `--eval SCRIPT@S`, `--evalfile F@S` | TorqueScript run at S seconds, from the engine's message loop |
+| `--padlook DX,DY@S[+MS]`, `--padbutton 1\|2@S[+MS]` | what the pad mapper posts for the right stick and a trigger (1 fire, 2 jet) |
+| `--fps` | frames presented, every 5 s |
+| `--gltrace` | the engine's windows, pixel formats and GL contexts |
 | `--watchdog S` | stop after S seconds and say where the game was |
 | `--conlog` | the engine console on stdout (a `-DT2_TRACE=ON` build) |
 | `--game DIR` | the game folder (default `game`) |

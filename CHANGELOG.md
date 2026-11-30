@@ -6,6 +6,32 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- "Training 1 ends early": not a bug. The mission aborts itself 85 s after the
+  HUD tutorial unless the player reaches the health patches; the test run
+  posted W, which is *next weapon* in Tribes 2's ESDF layout. Training 1 now
+  runs to its Victory box and debrief (docs/bringup.md). The 6 `aam` the lift
+  reports are dead code (one mid-instruction site, `0x00682E74`).
+
+### Added
+- The remaster (`--classic` for the original): pcrecomp's shared presenter on
+  the game's own OpenGL window (`present_attach`): any window size, followed
+  by the engine through its own `setScreenMode`; F11/Alt+Enter borderless
+  fullscreen, the F10 menu, `tribes2.ini`; `--res WxH`.
+- Hor+ FOV (`[display] fov`, `--fov`): 106 at 16:9, 121 at 21:9 (the armor's
+  camera holds 120). Menus and HUD checked at 16:9 and 21:9.
+- An Xbox controller through the presenter's mapper (`controller.ini`): ESDF on
+  the left stick, look on the right, fire and jet on the triggers.
+- `--eval`/`--evalfile` (TorqueScript at a time), `--padlook`/`--padbutton`,
+  held keys (`--key VK@S+MS`), `--fps`, `--gltrace`.
+
+### Changed
+- Re-lifted on pcrecomp main (ba8099d): 26,077 functions, 0 errors.
+- The engine's `CreateProcessA` (its restart, Sierra's updater) is refused.
+- `--headless` windows are never shown or maximized (session 0's OpenGL
+  refuses `wglMakeCurrent` on a maximized window).
+- installer.yml runs by hand only while the repository is private.
+
 ## [0.1.0] - 2026-11-20
 
 ### Changed

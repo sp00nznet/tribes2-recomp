@@ -38,18 +38,21 @@ hand, the command line and the headless flags are in
 
 ## Status
 
-**v0.1.0-dev, early: in game.** Training 1 runs: the bomber drop, the HUD
-tutorial, walking with posted keys. A few minutes into the test run the
-mission returned to the training menu; that is not understood yet.
+**v0.2.0-dev: in game, in a window of any size.** Training 1 runs to its
+end: the bomber drop, the HUD tutorial and, past the tutorial, the Victory box
+and the debrief. (The early return to the menu seen before was the mission's
+own "abort" timer: the test run posted W, which in Tribes 2's ESDF layout is
+*next weapon*, so the player never reached the health patches.
+[bringup.md](docs/bringup.md) has the details.)
 
 | Stage | State |
 |---|---|
 | Lift | 1 module, 26,042 functions, 0 errors, 6 `aam` unimplemented; pcrecomp `disasm32.py` + `drive32`, seeds from relocated code pointers, no IDA |
 | Host (`build\tribes2.exe`, 32-bit, `native32`) | 298 imports bound, 0 unresolved; Miles (`mss32`), Immersion (`IFC22`) and `opengl32` load natively |
 | Start-up: volumes (`.vl2`), scripts, prefs, card profiles | works |
-| Renderer | the game's OpenGL device on the real driver, windowed 800x600 |
+| Renderer | the game's OpenGL device on the real driver, at the window's size (Hor+) |
 | License screen, main menu, warrior setup, training menu | work |
-| Training 1 | in game; ends early in the test run (see above) |
+| Training 1 | runs to its end (Victory, debrief); the middle is not yet played by hand |
 | Sound | Miles is the real one; `--headless` runs are muted |
 | Online | not possible: the WON/Sierra servers are gone |
 | Headless (`--headless --shot / --record`) | works: a private desktop, frames read back from the GL back buffer |
@@ -59,6 +62,40 @@ mission returned to the training menu; that is not understood yet.
 
 [bringup.md](docs/bringup.md) is the log of each wall and its fix, and
 [ROADMAP.md](ROADMAP.md) what comes next.
+
+## What the remaster adds
+
+Run it as before; `--classic` gives the original 800x600 window and nothing below.
+
+- **The window** is pcrecomp's shared presenter's (`present_attach`: the game
+  keeps drawing its own OpenGL into it): drag it to any size and the game
+  follows (the canvas, every menu and HUD, the GL viewport); **F11** or
+  **Alt+Enter** for borderless fullscreen, **F10** for the settings menu; the
+  place and the settings are kept in `tribes2.ini` beside the program.
+- **Any resolution and widescreen**: the window's size is the game's
+  (`--res 1920x1080` for the first window). The menus and the HUD lay out at
+  16:9 and 21:9.
+- **Hor+ field of view**: the base FOV (`[display] fov=90`, `--fov`) is the
+  4:3 one, widened with the window (106 at 16:9, 121 at 21:9, which the
+  armor's camera holds to 120).
+- **An Xbox controller** through the presenter's mapper (`controller.ini`):
+  left stick moves (ESDF), right stick looks, right trigger fires, left
+  trigger jets, A jumps.
+- **Offline-safe**: the game's own restart and Sierra's updater are never
+  started.
+
+| | |
+|---|---|
+| ![21:9, the HUD tutorial](docs/screenshots/hud-21x9.png) | ![16:9, the training menu](docs/screenshots/training-16x9.png) |
+| ![Training 1's Victory](docs/screenshots/training1-victory.png) | ![The pad's trigger: a disc at the player's feet](docs/screenshots/pad-fire.png) |
+
+## Speed
+
+Measured with `--fps` (frames presented per 5 s) on the GPU test VM (RX 6700,
+OpenGL in session 0), the generated C at `/Od`: menus 265-335 fps; in
+Training 1, 33-51 fps at 800x600 and 41-64 fps at 1920x1080, so the lifted
+code, not the GPU, sets the pace. No WARP figure: Windows' software OpenGL
+(GDI Generic) is refused by the engine as unaccelerated.
 
 ## Screenshots
 

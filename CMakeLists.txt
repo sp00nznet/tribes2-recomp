@@ -43,6 +43,10 @@ target_compile_definitions(tribes2 PRIVATE RECOMP_RETADDR=0u _CRT_SECURE_NO_WARN
 target_link_options(tribes2 PRIVATE /BASE:0x60000000 /FIXED:NO /DYNAMICBASE:NO
                                          /NXCOMPAT /LARGEADDRESSAWARE /STACK:0x40000
                                          /MANIFESTUAC:NO /MAP)
+# The window: pcrecomp's shared presenter, attached to the game's own OpenGL
+# window (present_attach): its place, F10's menu, F11, the ini, the pad.
+include(${PCRECOMP}/cmake/pcrecomp_present.cmake)
+pcrecomp_present(tribes2)
 set_source_files_properties(src/runtime/host.c PROPERTIES COMPILE_OPTIONS "/W3")
 target_link_libraries(tribes2 PRIVATE user32 gdi32 kernel32 winmm advapi32)
 
